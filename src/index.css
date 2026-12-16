@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@keyframes wave-slide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-60px, 0, 0);
+  }
+}
+
+.water-wave {
+  animation: wave-slide 2.4s linear infinite;
+  will-change: transform;
+}
+
+.water-wave-back {
+  animation: wave-slide 3.8s linear infinite reverse;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water-wave,
+  .water-wave-back {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.5) transparent; /* thumb, then track */
+}
+
+/* fallback for browsers without scrollbar-width */
+@supports not (scrollbar-width: thin) {
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background: rgb(148 163 184 / 0.5);
+    border-radius: 9999px;
+  }
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-brand: #0B7F72; --color-accent: #14B8A6; --color-sidebar: #0B3D3A;
+  --color-page: #F4F8F7;  --color-page-dark: #0B1514; --color-card-dark: #12201F;
+  --color-steps: #3B82F6; --color-sleep: #8B5CF6; --color-water: #06B6D4;
+  --color-calories: #F97316; --color-exercise: #10B981;
+  --color-ok: #16A34A; --color-warn: #F59E0B; --color-bad: #EF4444;
+  --color-calendar: #EC4899; --color-clock: #6366F1;
+}
