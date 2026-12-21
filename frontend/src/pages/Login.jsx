@@ -13,7 +13,7 @@ import { api } from '../services/api'
 
 const schema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
 })
 
 export default function Login() {
@@ -81,7 +81,7 @@ export default function Login() {
               label="Password"
               type="password"
               autoComplete="current-password"
-              placeholder="At least 6 characters"
+              placeholder="At least 8 characters"
               error={errors.password?.message}
               {...register('password')}
             />

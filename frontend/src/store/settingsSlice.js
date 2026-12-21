@@ -20,16 +20,16 @@ const settingsSlice = createSlice({
   },
 
   reducers: {
+    // Saves name, role and photo together
     updateProfile(state, action) {
-      state.profileName = action.payload.profileName
+      const { profileName, role, avatar } = action.payload
 
-      if (action.payload.avatar !== undefined) {
-        state.avatar = action.payload.avatar
+      state.profileName = profileName
+      state.role = role ?? ''
+
+      if (avatar !== undefined) {
+        state.avatar = avatar
       }
-    },
-
-    updateRole(state, action) {
-      state.role = action.payload
     },
 
     updateTargets(state, action) {
@@ -38,6 +38,7 @@ const settingsSlice = createSlice({
   },
 
   extraReducers: (builder) => {
+    // First login: use the part of the email before @ as the name
     builder.addCase(login, (state, action) => {
       if (!state.profileName) {
         state.profileName = action.payload.email.split('@')[0]
@@ -46,6 +47,6 @@ const settingsSlice = createSlice({
   },
 })
 
-export const { updateProfile, updateRole, updateTargets } = settingsSlice.actions
+export const { updateProfile, updateTargets } = settingsSlice.actions
 
 export default settingsSlice.reducer

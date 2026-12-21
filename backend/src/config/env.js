@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const env = z.object({
   PORT: z.coerce.number().default(8001),
-  NODE_ENV: z.string().default("development"),
+  NODE_ENV: z.string().default("production"),
   CORS_ORIGIN: z.string().min(1),
   MONGODB_URI: z.string().min(1),
 

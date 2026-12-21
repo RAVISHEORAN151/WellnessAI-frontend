@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -9,7 +8,7 @@ import Card from '../ui/Card'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
 import useToast from '../../hooks/useToast'
-import { updateProfile, updateRole } from '../../store/settingsSlice'
+import { updateProfile } from '../../store/settingsSlice'
 
 const MAX_SIZE = 1024 * 1024 // 1 MB
 
@@ -30,6 +29,7 @@ export default function ProfileForm() {
   const role = useSelector((state) => state.settings.role ?? '')
   const savedAvatar = useSelector((state) => state.settings.avatar ?? '')
 
+  // Photo chosen but not saved yet
   const [pendingAvatar, setPendingAvatar] = useState(null)
   const avatar = pendingAvatar ?? savedAvatar
 
@@ -39,32 +39,16 @@ export default function ProfileForm() {
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { errors, isDirty },
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { profileName, role },
   })
 
+  // Sync the form if the store changes elsewhere (for example after login)
   useEffect(() => {
     reset({ profileName, role })
   }, [profileName, role, reset])
-
-  // Watch both fields for immediate Sidebar updates.
-  const currentRole = watch('role')
-  const currentProfileName = watch('profileName')
-
-  useEffect(() => {
-    dispatch(updateRole(currentRole ?? ''))
-  }, [currentRole, dispatch])
-
-  useEffect(() => {
-    dispatch(
-      updateProfile({
-        profileName: currentProfileName ?? '',
-      })
-    )
-  }, [currentProfileName, dispatch])
 
   function handleFile(event) {
     const file = event.target.files?.[0]
@@ -89,7 +73,7 @@ export default function ProfileForm() {
 
   function onSubmit(values) {
     dispatch(updateProfile({ ...values, avatar }))
-    dispatch(updateRole(values.role))
+    reset(values)
     setPendingAvatar(null)
     showToast('Profile saved', 'success')
   }
@@ -178,6 +162,7 @@ export default function ProfileForm() {
         <Input
           label="Role"
           placeholder="For example: Student"
+          autoComplete="organization-title"
           error={errors.role?.message}
           {...register('role')}
         />
