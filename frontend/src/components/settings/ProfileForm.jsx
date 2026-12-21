@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,7 +9,7 @@ import Card from '../ui/Card'
 import Input from '../ui/Input'
 import Button from '../ui/Button'
 import useToast from '../../hooks/useToast'
-import { updateProfile } from '../../store/settingsSlice'
+import { updateProfile, updateRole } from '../../store/settingsSlice'
 
 const MAX_SIZE = 1024 * 1024 // 1 MB
 
@@ -24,12 +25,11 @@ const schema = z.object({
 export default function ProfileForm() {
   const dispatch = useDispatch()
   const { showToast } = useToast()
+
   const profileName = useSelector((state) => state.settings.profileName)
   const role = useSelector((state) => state.settings.role ?? '')
   const savedAvatar = useSelector((state) => state.settings.avatar ?? '')
 
-  // A photo the user picked (or removed) but has not saved yet.
-  // null = no change; '' = remove the photo; anything else = new photo.
   const [pendingAvatar, setPendingAvatar] = useState(null)
   const avatar = pendingAvatar ?? savedAvatar
 
@@ -39,25 +39,44 @@ export default function ProfileForm() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isDirty },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { profileName, role},
+    defaultValues: { profileName, role },
   })
 
   useEffect(() => {
-    reset({ profileName, role})
+    reset({ profileName, role })
   }, [profileName, role, reset])
+
+  // Watch both fields for immediate Sidebar updates.
+  const currentRole = watch('role')
+  const currentProfileName = watch('profileName')
+
+  useEffect(() => {
+    dispatch(updateRole(currentRole ?? ''))
+  }, [currentRole, dispatch])
+
+  useEffect(() => {
+    dispatch(
+      updateProfile({
+        profileName: currentProfileName ?? '',
+      })
+    )
+  }, [currentProfileName, dispatch])
 
   function handleFile(event) {
     const file = event.target.files?.[0]
     event.target.value = ''
+
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
       showToast('Please choose an image file', 'error')
       return
     }
+
     if (file.size > MAX_SIZE) {
       showToast('Image must be under 1 MB', 'error')
       return
@@ -70,6 +89,7 @@ export default function ProfileForm() {
 
   function onSubmit(values) {
     dispatch(updateProfile({ ...values, avatar }))
+    dispatch(updateRole(values.role))
     setPendingAvatar(null)
     showToast('Profile saved', 'success')
   }
@@ -82,6 +102,7 @@ export default function ProfileForm() {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-accent/10 dark:text-accent">
           <UserRound size={16} aria-hidden="true" />
         </span>
+
         <div>
           <h3 className="text-base font-semibold">Profile</h3>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -160,8 +181,6 @@ export default function ProfileForm() {
           error={errors.role?.message}
           {...register('role')}
         />
-
-
 
         <div className="flex justify-end">
           <Button type="submit" disabled={!changed}>
