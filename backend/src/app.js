@@ -13,7 +13,27 @@ import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 export const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      const allowedOrigins = [
+        "https://wellness-ai-frontend.vercel.app",
+      ];
+
+      const isVercelPreview =
+        /^https:\/\/wellness-ai-frontend-[a-z0-9-]+-hemant-sheoran\.vercel\.app$/.test(
+          origin || ""
+        );
+
+      if (!origin || allowedOrigins.includes(origin) || isVercelPreview) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
+);
 app.use("/api/v1/data/import", express.json({ limit: "2mb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
