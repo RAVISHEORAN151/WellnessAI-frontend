@@ -11,25 +11,41 @@ export const DEFAULT_TARGETS = {
 
 const settingsSlice = createSlice({
   name: 'settings',
-  initialState: { profileName: '', avatar: '', targets: { ...DEFAULT_TARGETS } },
+
+  initialState: {
+    profileName: '',
+    avatar: '',
+    role: '',
+    targets: { ...DEFAULT_TARGETS },
+  },
+
   reducers: {
-    // payload: { profileName, avatar? }
     updateProfile(state, action) {
       state.profileName = action.payload.profileName
-      if (action.payload.avatar !== undefined) state.avatar = action.payload.avatar
+
+      if (action.payload.avatar !== undefined) {
+        state.avatar = action.payload.avatar
+      }
     },
-    // payload: { steps, sleepHours, waterGlasses, calories, exerciseMin }
+
+    updateRole(state, action) {
+      state.role = action.payload
+    },
+
     updateTargets(state, action) {
       state.targets = { ...state.targets, ...action.payload }
     },
   },
+
   extraReducers: (builder) => {
-    // first login: use the part of the email before @ as the display name
     builder.addCase(login, (state, action) => {
-      if (!state.profileName) state.profileName = action.payload.email.split('@')[0]
+      if (!state.profileName) {
+        state.profileName = action.payload.email.split('@')[0]
+      }
     })
   },
 })
 
-export const { updateProfile, updateTargets } = settingsSlice.actions
+export const { updateProfile, updateRole, updateTargets } = settingsSlice.actions
+
 export default settingsSlice.reducer
